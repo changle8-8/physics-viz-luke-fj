@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>物理可视化学习系统 · 鲁科版必修第一册 · 福建高考</title>
+  <script async src="https://cdn.jsdelivr.net/npm/@tencent-ai/workbuddy-analytics@latest/lib/analytics.global.js"></script>
+  <style>
+/* ===== 化学可视化学习系统 · 样式 ===== */
+:root{
+  --bg:#eef2f7; --panel:#ffffff; --panel-2:#f8fafc;
+  --ink:#0f172a; --ink-2:#475569; --ink-3:#94a3b8;
+  --line:#e2e8f0; --line-2:#cbd5e1;
+  --brand:#0ea5e9; --brand-2:#0284c7; --brand-soft:#e0f2fe;
+  --green:#10b981; --green-soft:#d1fae5;
+  --amber:#f59e0b; --amber-soft:#fef3c7;
+  --purple:#8b5cf6; --purple-soft:#ede9fe;
+  --red:#ef4444; --red-soft:#fee2e2;
+  --side:#0b1220; --side-2:#111c30; --side-ink:#cbd5e1;
+  --shadow:0 1px 2px rgba(15,23,42,.06),0 8px 24px rgba(15,23,42,.06);
+  --shadow-lg:0 12px 40px rgba(15,23,42,.14);
+  --r:16px; --r-sm:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%}
+body{
+  font-family:"PingFang SC","Microsoft YaHei","Segoe UI",system-ui,sans-serif;
+  background:var(--bg); color:var(--ink); line-height:1.6;
+  -webkit-font-smoothing:antialiased;
+}
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* ---------- 侧边栏 ---------- */
+.sidebar{
+  width:252px;flex:0 0 252px;height:100%;
+  background:linear-gradient(180deg,var(--side) 0%,var(--side-2) 100%);
+  color:var(--side-ink);display:flex;flex-direction:column;
+  padding:20px 14px;overflow-y:auto;z-index:20;
+}
+.brand{display:flex;align-items:center;gap:11px;padding:6px 10px 20px}
+.brand-logo{
+  width:40px;height:40px;border-radius:12px;flex:0 0 40px;
+  background:linear-gradient(135deg,var(--brand),var(--purple));
+  display:grid;place-items:center;font-size:22px;
+  box-shadow:0 6px 18px rgba(14,165,233,.35);
+}
+.brand-txt b{display:block;color:#fff;font-size:15px;letter-spacing:.3px}
+.brand-txt span{display:block;font-size:11px;color:#7c8aa3;margin-top:1px}
+.nav-group{margin-bottom:18px}
+.nav-label{font-size:11px;letter-spacing:1.4px;color:#5c6b85;padding:6px 12px;text-transform:uppercase;font-weight:700}
+.nav-item{
+  display:flex;align-items:center;gap:10px;width:100%;
+  padding:9px 12px;margin:2px 0;border:0;border-radius:9px;
+  background:transparent;color:var(--side-ink);cursor:pointer;
+  font-size:13.5px;text-align:left;transition:.18s;
+}
+.nav-item .ico{font-size:16px;width:20px;text-align:center;flex:0 0 20px}
+.nav-item:hover{background:rgba(255,255,255,.07);color:#fff}
+.nav-item.active{background:linear-gradient(90deg,rgba(14,165,233,.28),rgba(14,165,233,.06));color:#fff;font-weight:600;box-shadow:inset 3px 0 0 var(--brand)}
+.nav-item .badge{margin-left:auto;font-size:10px;background:rgba(255,255,255,.12);padding:1px 7px;border-radius:10px;color:#9fb0c9}
+.side-foot{margin-top:auto;padding:14px 12px 4px;font-size:11px;color:#52617a;border-top:1px solid rgba(255,255,255,.07)}
+
+/* ---------- 主区 ---------- */
+.main{flex:1;min-width:0;display:flex;flex-direction:column;height:100%}
+.topbar{
+  height:66px;flex:0 0 66px;background:var(--panel);
+  border-bottom:1px solid var(--line);display:flex;align-items:center;
+  padding:0 30px;gap:14px;
+}
+.topbar h1{font-size:17px;font-weight:700}
+.topbar .crumb{font-size:12.5px;color:var(--ink-3)}
+.topbar .spacer{flex:1}
+.topbar .chip{font-size:12px;color:var(--ink-2);background:var(--panel-2);border:1px solid var(--line);padding:5px 12px;border-radius:20px}
+.icon-btn{
+  width:36px;height:36px;border:1px solid var(--line);background:var(--panel);
+  border-radius:9px;cursor:pointer;font-size:16px;color:var(--ink-2);transition:.18s;
+}
+.icon-btn:hover{background:var(--panel-2);color:var(--brand)}
+.view{flex:1;overflow-y:auto;padding:28px 32px 60px;scroll-behavior:smooth}
+
+/* ---------- 通用组件 ---------- */
+.card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:22px}
+.card+.card{margin-top:18px}
+.card-title{display:flex;align-items:center;gap:9px;font-size:15px;font-weight:700;margin-bottom:4px}
+.card-title .dot{width:8px;height:8px;border-radius:50%;background:var(--brand);flex:0 0 8px}
+.card-sub{font-size:12.5px;color:var(--ink-3);margin-bottom:16px}
+.grid{display:grid;gap:18px}
+.g2{grid-template-columns:repeat(2,minmax(0,1fr))}
+.g3{grid-template-columns:repeat(3,minmax(0,1fr))}
+.g4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tag{display:inline-block;font-size:11px;padding:2px 9px;border-radius:20px;background:var(--brand-soft);color:var(--brand-2);font-weight:600}
+.tag.g{background:var(--green-soft);color:#047857}
+.tag.a{background:var(--amber-soft);color:#b45309}
+.tag.p{background:var(--purple-soft);color:#6d28d9}
+.tag.r{background:var(--red-soft);color:#b91c1c}
+.btn{
+  border:1px solid var(--line-2);background:var(--panel);color:var(--ink);
+  padding:7px 15px;border-radius:9px;font-size:13px;cursor:pointer;transition:.18s;font-weight:600;
+}
+.btn:hover{background:var(--panel-2);border-color:var(--brand);color:var(--brand-2)}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand)}
+.btn.primary:hover{background:var(--brand-2)}
+.btn.sm{padding:5px 11px;font-size:12px}
+.seg{display:inline-flex;background:var(--panel-2);border:1px solid var(--line);border-radius:10px;padding:3px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:transparent;padding:6px 13px;border-radius:7px;font-size:12.5px;cursor:pointer;color:var(--ink-2);font-weight:600}
+.seg button.active{background:var(--panel);color:var(--brand-2);box-shadow:var(--shadow)}
+.note{border-radius:10px;padding:12px 15px;font-size:12.5px;line-height:1.7;margin-top:14px;border-left:4px solid}
+.note b{font-weight:700}
+.note.info{background:var(--brand-soft);border-color:var(--brand);color:#075985}
+.note.tip{background:var(--green-soft);border-color:var(--green);color:#065f46}
+.note.warn{background:var(--amber-soft);border-color:var(--amber);color:#92400e}
+.note.danger{background:var(--red-soft);border-color:var(--red);color:#991b1b}
+
+/* ---------- 首页 ---------- */
+.hero{
+  background:linear-gradient(120deg,#0ea5e9 0%,#2563eb 48%,#7c3aed 100%);
+  border-radius:20px;padding:30px 34px;color:#fff;box-shadow:var(--shadow-lg);
+  position:relative;overflow:hidden;
+}
+.hero:after{content:"⚗";position:absolute;right:26px;top:8px;font-size:150px;opacity:.13;line-height:1}
+.hero h2{font-size:26px;margin-bottom:8px;position:relative;z-index:1}
+.hero p{font-size:14px;opacity:.92;max-width:640px;position:relative;z-index:1}
+.hero-meta{display:flex;gap:10px;margin-top:18px;flex-wrap:wrap;position:relative;z-index:1}
+.hero-meta span{background:rgba(255,255,255,.16);border:1px solid rgba(255,255,255,.25);padding:5px 13px;border-radius:20px;font-size:12px}
+.section-h{font-size:16px;font-weight:700;margin:30px 2px 14px;display:flex;align-items:center;gap:9px}
+.section-h .line{flex:1;height:1px;background:var(--line)}
+.topic-card{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  padding:20px;cursor:pointer;transition:.2s;box-shadow:var(--shadow);position:relative;overflow:hidden;
+}
+.topic-card:hover{transform:translateY(-4px);box-shadow:var(--shadow-lg);border-color:var(--brand)}
+.topic-card .num{font-size:11px;font-weight:700;color:var(--brand);letter-spacing:1px}
+.topic-card .emoji{font-size:32px;margin:8px 0 10px}
+.topic-card h3{font-size:15px;margin-bottom:6px}
+.topic-card p{font-size:12.5px;color:var(--ink-2);min-height:40px}
+.topic-card .units{margin-top:12px;display:flex;flex-wrap:wrap;gap:5px}
+.topic-card .bar{position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--brand)}
+.step-flow{display:grid;grid-template-columns:repeat(6,1fr);gap:10px;margin-top:8px}
+.step{
+  background:var(--panel);border:1px solid var(--line);border-radius:12px;padding:14px 12px;
+  position:relative;box-shadow:var(--shadow);
+}
+.step .s-num{width:26px;height:26px;border-radius:50%;background:var(--brand);color:#fff;display:grid;place-items:center;font-size:12px;font-weight:700;margin-bottom:9px}
+.step h4{font-size:12.5px;margin-bottom:4px}
+.step p{font-size:11px;color:var(--ink-3);line-height:1.5}
+.step:not(:last-child):after{content:"→";position:absolute;right:-11px;top:24px;font-size:16px;color:var(--line-2);z-index:2}
+
+/* ---------- 知识地图 ---------- */
+.mm{display:flex;flex-direction:column;gap:12px}
+.mm-topic{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;box-shadow:var(--shadow)}
+.mm-head{padding:14px 18px;display:flex;align-items:center;gap:12px;cursor:pointer;background:var(--panel-2)}
+.mm-head .em{font-size:22px}
+.mm-head b{font-size:14px}
+.mm-head .cnt{margin-left:auto;font-size:12px;color:var(--ink-3)}
+.mm-head .arrow{transition:.2s;color:var(--ink-3)}
+.mm-topic.open .arrow{transform:rotate(90deg)}
+.mm-body{display:none;padding:16px 20px;border-top:1px solid var(--line)}
+.mm-topic.open .mm-body{display:block}
+.mm-unit{display:flex;gap:14px;padding:9px 0;border-bottom:1px dashed var(--line)}
+.mm-unit:last-child{border-bottom:0}
+.mm-unit .u-name{flex:0 0 180px;font-weight:600;font-size:13px;color:var(--brand-2)}
+.mm-unit .u-pts{font-size:12.5px;color:var(--ink-2)}
+
+/* ---------- 可视化模块 ---------- */
+.viz{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);padding:20px;margin-bottom:18px}
+.viz-head{display:flex;align-items:flex-start;gap:12px;margin-bottom:14px}
+.viz-ico{width:38px;height:38px;border-radius:10px;flex:0 0 38px;display:grid;place-items:center;font-size:19px;background:var(--brand-soft)}
+.viz-head h3{font-size:15px;margin-bottom:3px}
+.viz-head p{font-size:12px;color:var(--ink-3)}
+.viz-body{background:var(--panel-2);border:1px solid var(--line);border-radius:12px;padding:18px}
+.viz-controls{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:14px}
+.viz-controls label{font-size:12.5px;color:var(--ink-2);font-weight:600}
+input[type=range]{accent-color:var(--brand);cursor:pointer;flex:1;min-width:140px;max-width:340px}
+.readouts{display:flex;gap:12px;flex-wrap:wrap;margin-top:14px}
+.readout{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:9px 14px;min-width:110px}
+.readout .l{font-size:11px;color:var(--ink-3)}
+.readout .v{font-size:18px;font-weight:700;color:var(--brand-2)}
+.readout .v small{font-size:11px;font-weight:500;color:var(--ink-3)}
+canvas{display:block;max-width:100%}
+.cv-wrap{position:relative;width:100%;background:var(--panel);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.legend{display:flex;gap:16px;flex-wrap:wrap;margin-top:12px;font-size:12px;color:var(--ink-2)}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend i{width:12px;height:12px;border-radius:50%;display:inline-block}
+
+/* ---------- 实验台 ---------- */
+.lab-app{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--r);
+  box-shadow:var(--shadow);overflow:hidden;
+}
+.lab-top{padding:16px 20px;border-bottom:1px solid var(--line);display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.lab-top h3{font-size:16px}
+.lab-grid{display:grid;grid-template-columns:1.05fr 1fr;gap:0}
+.lab-left{padding:20px;border-right:1px solid var(--line)}
+.lab-right{padding:20px}
+.lab-panel-t{font-size:12px;font-weight:700;color:var(--ink-3);letter-spacing:.5px;margin-bottom:12px;text-transform:uppercase}
+.apparatus{height:260px;border-radius:12px;background:linear-gradient(180deg,#f8fbff,#eef6ff);border:1px solid var(--line);position:relative;overflow:hidden}
+.burette{position:absolute;left:34%;top:14px;width:26px;height:210px;background:rgba(255,255,255,.85);border:2px solid #94a3b8;border-radius:4px;border-top:none}
+.burette .liquid{position:absolute;left:2px;right:2px;bottom:0;background:linear-gradient(180deg,#7dd3fc,#0ea5e9);border-radius:2px;transition:height .35s}
+.flask{position:absolute;left:30%;bottom:16px;width:120px;height:96px}
+.flask .body{position:absolute;bottom:0;left:14px;width:92px;height:74px;background:rgba(255,255,255,.7);border:3px solid #94a3b8;border-radius:6px 6px 46px 46px;overflow:hidden}
+.flask .liq{position:absolute;bottom:0;left:0;right:0;transition:height .35s,background .35s}
+.flask .neck{position:absolute;top:-14px;left:46px;width:28px;height:20px;border:3px solid #94a3b8;border-bottom:none}
+.drop{position:absolute;width:7px;height:7px;background:#38bdf8;border-radius:50% 50% 50% 0;transform:rotate(-45deg);opacity:0}
+@keyframes dropFall{0%{transform:translateY(0) rotate(-45deg);opacity:1}100%{transform:translateY(150px) rotate(-45deg);opacity:0}}
+.drop.go{animation:dropFall .7s linear infinite}
+.ph-big{font-size:44px;font-weight:800;line-height:1;color:var(--brand-2)}
+.ph-state{font-size:13px;font-weight:700;margin-top:6px;padding:4px 12px;border-radius:20px;display:inline-block}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;margin-top:10px}
+.tbl th,.tbl td{border:1px solid var(--line);padding:6px 9px;text-align:center}
+.tbl th{background:var(--panel-2);font-weight:600;color:var(--ink-2)}
+.tbl tr.hl td{background:var(--amber-soft);font-weight:700}
+
+/* ---------- 材料/表格 ---------- */
+.mat{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);padding:22px;box-shadow:var(--shadow);margin-bottom:18px}
+.q{margin:16px 0;padding:14px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel-2)}
+.q .qt{font-size:13.5px;font-weight:600;margin-bottom:8px}
+.q .opts{font-size:12.5px;color:var(--ink-2);padding-left:18px}
+.q .ans{margin-top:10px;font-size:12.5px;color:#065f46;background:var(--green-soft);padding:8px 12px;border-radius:8px;display:none}
+.q.show .ans{display:block}
+.blank{border-bottom:1px solid var(--ink-3);display:inline-block;min-width:80px}
+@media print{
+  .sidebar,.topbar,.no-print{display:none!important}
+  .view{overflow:visible;padding:0}
+  .card,.mat,.viz{box-shadow:none;border-color:#999;break-inside:avoid}
+  body{background:#fff}
+}
+
+/* ---------- 粒子动画 ---------- */
+.particle{position:absolute;border-radius:50%}
+@keyframes float{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+@keyframes react{0%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.15)}100%{opacity:0;transform:scale(.4)}}
+
+/* ---------- Toast ---------- */
+.toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 22px;border-radius:10px;font-size:13px;opacity:0;pointer-events:none;transition:.25s;z-index:99;box-shadow:var(--shadow-lg)}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+/* ---------- 响应式 ---------- */
+.menu-btn{display:none}
+@media(max-width:980px){
+  .g2,.g3,.g4{grid-template-columns:1fr}
+  .step-flow{grid-template-columns:repeat(2,1fr)}
+  .step:after{display:none}
+  .lab-grid{grid-template-columns:1fr}
+  .lab-left{border-right:0;border-bottom:1px solid var(--line)}
+}
+@media(max-width:760px){
+  .sidebar{position:fixed;left:-260px;transition:.25s;box-shadow:var(--shadow-lg)}
+  .sidebar.open{left:0}
+  .menu-btn{display:grid}
+  .topbar{padding:0 16px}
+  .view{padding:20px 16px 50px}
+  .hero h2{font-size:21px}
+  .mm-unit{flex-direction:column;gap:4px}
+  .mm-unit .u-name{flex:auto}
+}
+
+/* ===== 物理系统专属补充样式 ===== */
+.fj-hero{background:linear-gradient(120deg,#0f766e 0%,#0ea5e9 55%,#4f46e5 100%)}
+.fj-table{width:100%;border-collapse:collapse;font-size:13px;margin-top:6px}
+.fj-table th,.fj-table td{border:1px solid var(--line);padding:9px 11px;text-align:left}
+.fj-table th{background:var(--panel-2);font-weight:700;color:var(--ink-2)}
+.fj-table td:nth-child(3){font-weight:700;color:var(--brand-2)}
+.chain{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin:14px 0}
+.chain .cnode{background:var(--panel);border:1px solid var(--line-2);border-radius:9px;padding:7px 12px;font-size:12.5px;font-weight:600}
+.chain .cnode.hl{background:var(--brand);color:#fff;border-color:var(--brand)}
+.chain .carr{color:var(--ink-3);font-size:14px}
+.zt-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--r);box-shadow:var(--shadow);overflow:hidden;margin-bottom:18px}
+.zt-head{padding:15px 20px;display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-bottom:1px solid var(--line);background:var(--panel-2)}
+.zt-head .yr{font-size:12px;font-weight:800;color:#fff;background:var(--ink);padding:3px 9px;border-radius:6px}
+.zt-head h3{font-size:15px;flex:1;min-width:200px}
+.zt-head .lv{font-size:11px;padding:2px 9px;border-radius:20px;font-weight:700}
+.zt-head .lv.基础{background:var(--green-soft);color:#047857}
+.zt-head .lv.中等{background:var(--amber-soft);color:#b45309}
+.zt-head .lv.较难{background:var(--red-soft);color:#b91c1c}
+.zt-body{padding:20px}
+.zt-stem{font-size:13px;color:var(--ink-2);background:var(--panel-2);padding:12px 15px;border-radius:10px;border-left:3px solid var(--line-2);margin-bottom:14px}
+.zt-grid{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.zt-pts{font-size:12.5px;color:var(--ink-2)}
+.zt-pts li{margin:6px 0;padding-left:2px}
+@media(max-width:980px){.zt-grid{grid-template-columns:1fr}}
+.hot-item{display:flex;gap:12px;padding:12px 0;border-bottom:1px dashed var(--line)}
+.hot-item:last-child{border-bottom:0}
+.hot-item .h-tag{flex:0 0 auto;align-self:flex-start}
+.hot-item b{font-size:13.5px;display:block;margin-bottom:3px}
+.hot-item p{font-size:12.5px;color:var(--ink-2)}
+.formula{display:inline-block;background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:5px 12px;font-family:"Cambria Math","Times New Roman",serif;font-size:15px;color:var(--brand-2);margin:3px 4px}
+.stat-swatch{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:middle}
+
+</style>
+</head>
+<body>
+  <div class="app">
+    <aside class="sidebar" id="sidebar"></aside>
+    <main class="main">
+      <header class="topbar" id="topbar"></header>
+      <div class="view" id="view"></div>
+    </main>
+  </div>
+  <div class="toast" id="toast"></div>
+  <script>
+/* ===== 知识数据：鲁科版高中物理必修第一册 + 福建高考物理 ===== */
+
+// 福建卷命题解读
+const FJ = {
+  fact:'福建省"3+1+2"新高考中，物理是首选科目，由福建省自主命题，满分100分，以原始分计入总分（不是全国卷）。',
+  structure:[
+    {part:'单项选择题', n:'4 题 × 4 分', score:'16 分', note:'概念辨析、图像判断为主'},
+    {part:'双项/多项选择题', n:'4 题 × 6 分', score:'24 分', note:'全对6分、选对不全3分、选错0分'},
+    {part:'填空 + 实验题', n:'约 3 填空 + 1~2 实验', score:'约 20 分', note:'教材为根、图像与误差分析'},
+    {part:'计算题', n:'3 题（13~15）', score:'约 24 分', note:'力学综合、建模链条'},
+  ],
+  hot:[
+    {tag:'主干', title:'牛顿运动定律', desc:'连接体、板块、传送带、弹簧模型；受力分析＋过程拆分是核心。'},
+    {tag:'高频', title:'运动图像', desc:'v-t、F-t、Ek-x 图像的斜率、面积、截距提取物理量，分段处理。'},
+    {tag:'高频', title:'共点力平衡', desc:'整体法与隔离法、静摩擦临界；2025 年第 1 题风动石即典型。'},
+    {tag:'模型', title:'弹簧 / 连接体', desc:'轻绳、轻杆、弹簧连接；动量守恒与功能关系联用。'},
+    {tag:'实验', title:'教材变形实验', desc:'打点计时器、测瞬时速度；换对象、换图像考系统误差。'},
+  ],
+  chain:['情境（真实场景）','确定研究对象','受力 / 过程分析','选择物理规律','列方程求解','临界条件与检验'],
+  advice:'福建卷近年明显"反套路"：不死记二级结论，而回到基本过程。复习抓手＝情境 → 对象 → 受力/过程 → 规律 → 方程。本系统的可视化就是帮你把每一步"看见"。',
+};
+
+// 5 大章节（鲁科版必修第一册）
+const CHAPTERS = [
+  {
+    id:'c1', num:'第 1 章', emoji:'📍', color:'#0ea5e9', title:'运动的描述',
+    desc:'用质点、位移、速度、加速度这些概念，把"物体怎么动"定量说清楚。',
+    units:[
+      {name:'空间和时间', pts:'时刻与时间间隔 · 参考系 · 坐标系'},
+      {name:'质点和位移', pts:'质点模型 · 位移与路程 · 矢量与标量'},
+      {name:'速度', pts:'平均速度 · 瞬时速度 · 速度与速率'},
+      {name:'加速度', pts:'加速度定义 · 速度变化快慢 · a 与 v 的方向关系'},
+    ],
+    kp:[
+      {u:'空间和时间', p:'时刻是某一瞬间（时间轴上的点），时间间隔是两个时刻之差（线段）；参考系是描述运动时选作标准的物体，运动具有相对性。'},
+      {u:'质点和位移', p:'质点是忽略大小形状、只保留质量的理想化模型（当物体大小对研究问题影响可忽略时）；位移是从初位置指向末位置的有向线段（矢量），路程是实际轨迹长度（标量），一般路程≥位移大小。'},
+      {u:'速度', p:'平均速度 v=Δx/Δt，描述一段时间内的平均快慢与方向；瞬时速度是 Δt→0 时的平均速度，方向为轨迹切线方向；速率是速度的大小（标量）。'},
+      {u:'加速度', p:'加速度 a=Δv/Δt，描述速度变化的快慢，是矢量，方向与速度变化量 Δv 相同；a 与 v 同向则加速，反向则减速；a 大不代表 v 大。'},
+    ],
+  },
+  {
+    id:'c2', num:'第 2 章', emoji:'📈', color:'#10b981', title:'匀变速直线运动',
+    desc:'速度均匀变化时，用三条公式与图像把运动算清楚——这是福建卷图像题的基础。',
+    units:[
+      {name:'速度变化规律', pts:'v = v₀ + at · v-t 图像'},
+      {name:'位移变化规律', pts:'x = v₀t+½at² · v²-v₀²=2ax · 图像面积'},
+      {name:'实验中的误差和有效数字', pts:'误差 · 有效数字 · 数据处理'},
+      {name:'科学测量：瞬时速度', pts:'打点计时器 · 纸带分析 · 平均速度近似瞬时速度'},
+      {name:'自由落体运动', pts:'自由落体 · 重力加速度 g · 竖直上抛'},
+    ],
+    kp:[
+      {u:'速度变化规律', p:'匀变速直线运动加速度恒定：v = v₀ + at。v-t 图像是一条倾斜直线，斜率＝加速度 a；斜率正负表示加速度方向。'},
+      {u:'位移变化规律', p:'x = v₀t + ½at²；v² - v₀² = 2ax；v-t 图像与时间轴围成的面积＝位移。三个公式含五个量，知三求二。'},
+      {u:'实验与有效数字', p:'误差分系统误差与偶然误差；有效数字位数反映测量精度；多次测量取平均可减小偶然误差。'},
+      {u:'科学测量：瞬时速度', p:'用打点计时器在纸带上打点，取某点前后相邻两点间的平均速度近似该点瞬时速度（Δt 越小越准）。这是福建卷实验题的常见载体。'},
+      {u:'自由落体运动', p:'只受重力、由静止开始下落的运动，是初速度为零、a=g 的匀加速直线运动；g≈9.8 m/s²（通常取10）。竖直上抛可看作反向的自由落体。'},
+    ],
+  },
+  {
+    id:'c3', num:'第 3 章', emoji:'🧲', color:'#8b5cf6', title:'相互作用',
+    desc:'力是物体间的相互作用。重力、弹力、摩擦力——受力分析的基本功。',
+    units:[
+      {name:'重力与重心', pts:'重力 G=mg · 重心 · 重力方向竖直向下'},
+      {name:'科学探究：弹力', pts:'形变与弹力 · 胡克定律 F=kx · 弹簧测力计'},
+      {name:'摩擦力', pts:'滑动摩擦力 f=μN · 静摩擦力 · 最大静摩擦力'},
+    ],
+    kp:[
+      {u:'重力与重心', p:'重力 G=mg，方向竖直向下（不一定指向地心）；重心是重力等效作用点，质量分布均匀、形状规则的物体重心在几何中心。'},
+      {u:'弹力与胡克定律', p:'弹力产生条件：接触＋发生弹性形变；弹簧弹力 F=kx（x 为形变量，k 为劲度系数），F-x 图像为过原点直线，斜率即 k。'},
+      {u:'摩擦力', p:'滑动摩擦力 f=μN，方向与相对运动方向相反；静摩擦力 0<f≤f_max，随外力变化；最大静摩擦力一般略大于滑动摩擦力，题目常令二者相等。'},
+    ],
+  },
+  {
+    id:'c4', num:'第 4 章', emoji:'⚖️', color:'#f59e0b', title:'力与平衡',
+    desc:'多个力怎么合成与分解？共点力平衡是福建卷选择题的高频考点。',
+    units:[
+      {name:'科学探究：力的合成', pts:'合力与分力 · 平行四边形定则 · 验证实验'},
+      {name:'力的分解', pts:'正交分解 · 按效果分解'},
+      {name:'共点力的平衡', pts:'平衡条件 ΣF=0 · 整体法与隔离法'},
+    ],
+    kp:[
+      {u:'力的合成', p:'合力与分力是等效替代关系；平行四边形定则：两共点力为邻边作平行四边形，对角线表示合力。合力范围 |F₁-F₂|≤F≤F₁+F₂。'},
+      {u:'力的分解', p:'是力的合成的逆运算，常用正交分解法：把各力分解到 x、y 轴，分别求 ΣFx、ΣFy，简化计算。'},
+      {u:'共点力平衡', p:'物体在共点力作用下平衡的条件是合力为零：ΣFx=0、ΣFy=0。三力平衡时任意两力之和与第三力等大反向。整体法看系统、隔离法看单个物体。'},
+    ],
+  },
+  {
+    id:'c5', num:'第 5 章', emoji:'🚀', color:'#ef4444', title:'牛顿运动定律',
+    desc:'动力学的核心。F=ma 把"力"与"运动"连起来——福建卷力学大题的主战场。',
+    units:[
+      {name:'牛顿第一运动定律', pts:'惯性 · 力是改变运动状态的原因'},
+      {name:'探究加速度与力、质量的关系', pts:'控制变量法 · a-F / a-1/m 图像'},
+      {name:'牛顿第二运动定律', pts:'F=ma · 瞬时性 · 矢量性 · 连接体'},
+      {name:'牛顿第三运动定律', pts:'作用力与反作用力 · 与平衡力区别'},
+      {name:'超重与失重', pts:'视重变化 · 加速度方向决定'},
+    ],
+    kp:[
+      {u:'牛顿第一定律', p:'一切物体在不受外力或合外力为零时，保持静止或匀速直线运动状态——惯性定律。质量是惯性大小的唯一量度；力是改变运动状态（产生加速度）的原因，不是维持运动的原因。'},
+      {u:'探究 a 与 F、m 的关系', p:'控制变量法：m 一定时 a∝F；F 一定时 a∝1/m。a-F 图像过原点，a-1/m 图像过原点。实验中要平衡摩擦力、让钩码质量远小于小车质量。'},
+      {u:'牛顿第二定律', p:'F合=ma，具有瞬时性（a 与 F 同时产生变化）、矢量性（a 方向与合外力同向）、独立性。连接体问题用整体法求 a、隔离法求内力。'},
+      {u:'牛顿第三定律', p:'两物体间的作用力与反作用力总是等大、反向、共线，分别作用在两个物体上，同时产生同时消失，性质相同。与一对平衡力的区别：作用对象不同。'},
+      {u:'超重与失重', p:'视重（支持力/拉力）大于重力为超重，小于重力为失重，完全失重时视重为零；只取决于加速度方向：a 向上超重、a 向下失重，与速度方向无关。'},
+    ],
+  },
+];
+
+// 福建真题可视化拆解（力学部分，与必修一直接对应）
+const ZHENTI = [
+  {
+    id:'z1', year:'2025', no:'第 13 题', tag:'v-t 图像', level:'基础', color:'#0ea5e9',
+    title:'运动员直线运动的 v-t 图像',
+    stem:'题目给出运动员直线运动的 v-t 图像，各阶段均为直线，求某阶段的平均速度、加速度与位移。',
+    points:['v-t 图像斜率＝加速度','图像面积＝位移','平均速度 v̄=Δx/Δt','分段处理运动过程'],
+    chain:['读图：分几段','斜率求 a','面积求 x','v̄=x/t'],
+    viz:'vt',
+    note:'表面基础，但把平均速度、加速度、位移放在同一真实过程中考——这正是福建卷"图像＋分段"的典型风格。',
+  },
+  {
+    id:'z2', year:'2025', no:'第 1 题', tag:'共点力平衡', level:'基础', color:'#10b981',
+    title:'山崖上的风动石',
+    stem:'无风时地面对风动石的作用力为 F₁；受到水平风力后仍静止，地面对它的作用力为 F₂。判断 F₁ 与 F₂ 的大小关系。',
+    points:['整体法看地面作用力','F₁=mg','F₂=√((mg)²+F²)','力的平行四边形定则'],
+    chain:['选风动石为对象','无风：F₁=mg','加风力：二力合成','F₂>F₁'],
+    viz:'stone',
+    note:'不是机械求支持力和摩擦力，而是把"地面对物体的作用力"看成一个合力——整体法的妙用。答案：F₂>F₁。',
+  },
+  {
+    id:'z3', year:'2025', no:'第 8 题', tag:'传送带＋弹簧＋连接体', level:'较难', color:'#8b5cf6',
+    title:'传送带上的弹簧连接体',
+    stem:'水平传送带以 1 m/s 顺时针转动，A(1kg, μ=0.5)、B(2kg, μ=0.25) 用轻弹簧连接，A 初速 2 m/s、B 初速为 0。A 与传送带第一次共速时弹簧势能 0.75 J，判断 B 的速度、弹簧压缩量等。',
+    points:['两物块摩擦力等大反向','系统合外力为零→动量守恒','功能关系处理弹性势能','v-t 图面积求相对位移'],
+    chain:['比较 f_A 与 f_B','判定系统动量守恒','动量守恒求 v_B','能量关系求形变量'],
+    viz:'belt',
+    note:'福建卷力学大题的典型形态：单个知识点都不超纲，但把摩擦方向变化、相对运动、动量守恒、能量关系叠加。答案 B、D。',
+  },
+  {
+    id:'z4', year:'2023', no:'第 5 题', tag:'连接体', level:'中等', color:'#f59e0b',
+    title:'广场小火车的拉力之比',
+    stem:'各车厢质量相等，阻力与车重成正比。3 节车厢时，车头对第一节拉力 T₁、第一节对第二节 T₂、第二节对第三节 T₃，比较匀速与匀加速时的比值。',
+    points:['整体法求牵引力','隔离法逐节求拉力','匀速：T₁:T₂:T₃=3:2:1','匀加速时推导通式'],
+    chain:['整体法列方程','隔离法求 Tᵢ','匀速情形','匀加速情形'],
+    viz:'train',
+    note:'连接体模型的经典考法：整体法求加速度，隔离法求内力，再用比例关系快速判断。',
+  },
+  {
+    id:'z5', year:'2022', no:'选择压轴', tag:'Ek-x 图像', level:'较难', color:'#ef4444',
+    title:'斜面上滑的动能—位移图像',
+    stem:'物体沿斜面上滑再下滑，给出动能 Ek 随位移 x 的变化图像，判断能求出哪些量。',
+    points:['Ek-x 图像斜率＝合外力','动能定理 ΔEk=W合','上下滑合力不同','联立分离 mgsinθ 与摩擦力'],
+    chain:['读斜率得合力','上滑列动能定理','下滑列动能定理','联立判断可求量'],
+    viz:'ekx',
+    note:'考的不是背公式，而是识别"图像斜率＝合力"这一结构。答案解析：可求摩擦力与上滑时间，不能单独求 g 和倾角。',
+  },
+];
+
+// 课堂练习（结合福建卷风格）
+const QUIZ = [
+  {type:'选择', q:'（2025·福建）风动石无风时受地面作用力 F₁，受水平风力后仍静止受作用力 F₂，则（  ）', opts:'A. F₂>F₁　B. F₁>F₂　C. F₁=F₂　D. 无法确定', ans:'A。整体法：F₁=mg，F₂=√((mg)²+F²)>mg。'},
+  {type:'填空', q:'做匀加速直线运动的物体，初速度 2 m/s，加速度 3 m/s²，2 s 末的速度为________ m/s，2 s 内位移为________ m。', opts:'', ans:'8；10（v=v₀+at=2+3×2=8；x=v₀t+½at²=4+6=10）'},
+  {type:'判断', q:'物体的加速度越大，速度也一定越大。（  ）', opts:'', ans:'错误。加速度描述速度变化快慢，与速度大小无必然联系。'},
+  {type:'简答', q:'用牛顿第二定律解释：为什么电梯加速上升时体重计示数会变大？', opts:'', ans:'加速上升时 a 向上，N-mg=ma，故 N=mg+ma>mg，视重（示数）变大——超重。'},
+  {type:'填空', q:'弹簧原长 10 cm，挂上 5 N 物体后伸长 2 cm，则劲度系数 k=________ N/m。', opts:'', ans:'250。由 F=kx 得 k=F/x=5/0.02=250 N/m。'},
+  {type:'简答', q:'简述"质点"这一理想化模型的意义。', opts:'', ans:'忽略物体大小形状、只保留质量，使问题简化；当物体大小对研究问题影响可忽略时可看作质点。'},
+];
+
+</script>
+  <script>
+/* ===== 物理可视化学习系统 · 交互逻辑 ===== */
+'use strict';
+const $=(s,el=document)=>el.querySelector(s);
+const $$=(s,el=document)=>[...el.querySelectorAll(s)];
+const view=$('#view');
+
+const NAV=[
+  {g:'总览',items:[
+    {id:'home',ico:'🏠',name:'系统首页'},
+    {id:'map',ico:'🗺️',name:'全书知识地图'},
+    {id:'fj',ico:'🏛️',name:'福建高考解读',badge:'福建'},
+  ]},
+  {g:'教材 · 鲁科版必修一',items:[
+    {id:'c1',ico:'📍',name:'第1章 运动的描述'},
+    {id:'c2',ico:'📈',name:'第2章 匀变速运动'},
+    {id:'c3',ico:'🧲',name:'第3章 相互作用'},
+    {id:'c4',ico:'⚖️',name:'第4章 力与平衡'},
+    {id:'c5',ico:'🚀',name:'第5章 牛顿定律'},
+  ]},
+  {g:'真题 · 福建卷',items:[
+    {id:'zhenti',ico:'🎯',name:'真题可视化拆解',badge:'5题'},
+    {id:'materials',ico:'📚',name:'课堂练习'},
+  ]},
+];
+const TITLES={
+  home:['系统首页','鲁科版 · 必修第一册 · 福建高考'],
+  map:['全书知识地图','5 章 · 知识结构'],
+  fj:['福建高考物理解读','自主命题 · 命题结构 · 高频考点'],
+  c1:['第1章 运动的描述','可视化：质点 · 位移 · 速度 · 加速度'],
+  c2:['第2章 匀变速直线运动','可视化：v-t图 · 位移公式 · 自由落体'],
+  c3:['第3章 相互作用','可视化：胡克定律 · 摩擦力'],
+  c4:['第4章 力与平衡','可视化：力的合成 · 共点力平衡'],
+  c5:['第5章 牛顿运动定律','可视化：F=ma实验 · 超重失重'],
+  zhenti:['福建真题可视化拆解','把真题的建模过程一步步"看见"'],
+  materials:['课堂练习','福建卷风格 · 可打印'],
+};
+
+function renderSidebar(){
+  const sb=$('#sidebar');let h=`<div class="brand">
+    <div class="brand-logo" style="background:linear-gradient(135deg,#0ea5e9,#0f766e)">⚡</div>
+    <div class="brand-txt"><b>物理可视化学习系统</b><span>鲁科版必修一 · 福建高考</span></div></div>`;
+  NAV.forEach(g=>{h+=`<div class="nav-group"><div class="nav-label">${g.g}</div>`;
+    g.items.forEach(it=>{h+=`<button class="nav-item" data-go="${it.id}"><span class="ico">${it.ico}</span>${it.name}${it.badge?`<span class="badge">${it.badge}</span>`:''}</button>`;});
+    h+=`</div>`;});
+  h+=`<div class="side-foot">把看不见的运动与力，变得看得见 📐<br>依据鲁科版必修一 + 福建卷命题特点</div>`;
+  sb.innerHTML=h;
+  $$('.nav-item',sb).forEach(b=>b.onclick=()=>{go(b.dataset.go);$('#sidebar').classList.remove('open');});
+}
+function renderTopbar(id){const[t,s]=TITLES[id]||['',''];
+  $('#topbar').innerHTML=`<button class="icon-btn menu-btn" onclick="document.getElementById('sidebar').classList.toggle('open')">☰</button>
+  <h1>${t}</h1><span class="crumb">/ ${s}</span><span class="spacer"></span><span class="chip">👤 高一上 · 物理</span>`;}
+const MOUNT={};
+function go(id){
+  renderTopbar(id);
+  const R={home:vHome,map:vMap,fj:vFj,zhenti:vZhenti,materials:vMaterials,
+    c1:()=>vChapter('c1'),c2:()=>vChapter('c2'),c3:()=>vChapter('c3'),c4:()=>vChapter('c4'),c5:()=>vChapter('c5')};
+  view.innerHTML=(R[id]||vHome)();
+  $$('.nav-item').forEach(b=>b.classList.toggle('active',b.dataset.go===id));
+  view.scrollTop=0;
+  if(MOUNT[id])MOUNT[id]();
+}
+
+// ---------- 首页 ----------
+function vHome(){
+  const cards=CHAPTERS.map((c,i)=>`<div class="topic-card" data-go="${c.id}">
+    <div class="bar" style="background:${c.color}"></div>
+    <div class="num" style="color:${c.color}">第 0${i+1} 章</div>
+    <div class="emoji">${c.emoji}</div><h3>${c.title}</h3><p>${c.desc}</p>
+    <div class="units">${c.units.map(u=>`<span class="tag">${u.name}</span>`).join('')}</div></div>`).join('');
+  return `<div class="hero">
+    <h2>把看不见的运动与力，变得看得见 👀</h2>
+    <p>鲁科版必修第一册整本书做成可视化学习系统：运动图像、受力分析、牛顿定律都能动手调参数、看动画；再结合福建高考物理卷的真题，把"情境→对象→受力→规律→方程"的建模链条一步步拆开给你看。</p>
+    <div class="hero-meta"><span>📘 5 大章节</span><span>🏛️ 福建卷解读</span><span>🎯 5 道真题拆解</span><span>⚡ 交互可视化</span></div>
+  </div>
+  <div class="section-h">福建高考物理 · 先看清方向 <span class="line"></span></div>
+  <div class="card" style="border-left:4px solid #0f766e">
+    <div class="card-title"><span class="dot" style="background:#0f766e"></span>命题关键点</div>
+    <p style="font-size:13.5px;color:var(--ink-2)">${FJ.fact}</p>
+    <div class="grid g4" style="margin-top:14px">
+      ${FJ.structure.map(s=>`<div class="readout"><div class="l">${s.part}</div><div class="v" style="font-size:16px">${s.score}</div><div style="font-size:11px;color:var(--ink-3)">${s.note}</div></div>`).join('')}
+    </div>
+    <div style="margin-top:14px"><button class="btn primary" data-go="fj">查看完整福建卷解读 →</button></div>
+  </div>
+  <div class="section-h">五大章节 · 点击进入可视化 <span class="line"></span></div>
+  <div class="grid g3">${cards}</div>
+  <div class="section-h">真题建模训练 <span class="line"></span></div>
+  <div class="grid g2">
+    <div class="topic-card" data-go="zhenti"><span class="tag p">福建真题</span><div class="emoji">🎯</div><h3>真题可视化拆解</h3><p>2022-2025 福建卷 5 道典型力学题：v-t 图像、风动石平衡、传送带弹簧、连接体、Ek-x 图像，逐题拆建模链条。</p></div>
+    <div class="topic-card" data-go="materials"><span class="tag g">课堂练习</span><div class="emoji">📚</div><h3>课堂练习</h3><p>福建卷风格练习题，覆盖质点、图像、牛顿定律、平衡等核心考点，答案点击展开，可打印。</p></div>
+  </div>`;
+}
+MOUNT.home=()=>{$$('.topic-card,#home .btn[data-go]').forEach(c=>c.onclick=()=>go(c.dataset.go));};
+
+// ---------- 知识地图 ----------
+function vMap(){
+  const blocks=CHAPTERS.map((c,i)=>`<div class="mm-topic" data-mm="${i}">
+    <div class="mm-head"><span class="em">${c.emoji}</span><b>${c.num}　${c.title}</b><span class="cnt">${c.units.length} 节</span><span class="arrow">▸</span></div>
+    <div class="mm-body">${c.kp.map(k=>`<div class="mm-unit"><div class="u-name">${k.u}</div><div class="u-pts">${k.p}</div></div>`).join('')}</div></div>`).join('');
+  return `<div class="card"><div class="card-title"><span class="dot"></span>鲁科版必修第一册 · 知识结构总览</div>
+    <div class="card-sub">点击章节展开核心知识点。整本书围绕"描述运动 → 运动规律 → 力 → 力与运动关系"展开。</div>
+    <div class="mm">${blocks}</div></div>`;
+}
+MOUNT.map=()=>{$$('.mm-head').forEach(h=>h.onclick=()=>h.parentElement.classList.toggle('open'));};
+
+// ---------- 福建卷解读 ----------
+function vFj(){
+  const chain=FJ.chain.map((c,i)=>`${i?`<span class="carr">→</span>`:''}<span class="cnode ${i===0?'hl':''}" data-ci="${i}">${c}</span>`).join('');
+  return `<div class="hero fj-hero">
+    <h2>福建物理卷：自主命题，教材为根 🏛️</h2>
+    <p>${FJ.fact} 命题有明显"反套路"倾向——不死记二级结论，回到基本过程。看清结构，复习才不跑偏。</p>
+    <div class="hero-meta"><span>单选 16 分</span><span>多选 24 分</span><span>非选择题 60 分</span><span>满分 100 · 原始分</span></div>
+  </div>
+  <div class="card"><div class="card-title"><span class="dot"></span>试卷结构（近年稳定）</div>
+    <table class="fj-table"><thead><tr><th>题型</th><th>题量</th><th>分值</th><th>考查重点</th></tr></thead>
+    <tbody>${FJ.structure.map(s=>`<tr><td>${s.part}</td><td>${s.n}</td><td>${s.score}</td><td>${s.note}</td></tr>`).join('')}</tbody></table>
+  </div>
+  <div class="card"><div class="card-title"><span class="dot" style="background:var(--amber)"></span>高频考点（力学为主干）</div>
+    <div class="card-sub">力学高频：牛顿运动定律、板块/传送带/连接体、运动图像、共点力平衡。</div>
+    ${FJ.hot.map(h=>`<div class="hot-item"><span class="h-tag tag ${h.tag==='主干'?'p':h.tag==='实验'?'a':'g'}">${h.tag}</span><div><b>${h.title}</b><p>${h.desc}</p></div></div>`).join('')}
+  </div>
+  <div class="card"><div class="card-title"><span class="dot" style="background:var(--purple)"></span>福建卷的"建模链条"</div>
+    <div class="card-sub">点击每个环节，看它对应要做什么——这套链条贯穿本系统所有可视化与真题拆解。</div>
+    <div class="chain" id="fjChain">${chain}</div>
+    <div id="chainInfo" class="note info"></div>
+    <div class="note tip">💡 ${FJ.advice}</div>
+  </div>`;
+}
+MOUNT.fj=()=>{
+  const desc=['这里有怎样的真实情境？题目在说什么故事？','研究对象是谁——单个物体、系统、还是某几个物体组成的整体？','画受力图或运动过程图，分阶段；判断静/动、临界状态。','根据过程特点选公式：平衡？牛顿第二定律？动能定理？动量守恒？','列方程、代入数据，注意矢量方向与正方向约定。','检查临界条件是否合理、结果是否符合物理意义。'];
+  $$('#fjChain .cnode').forEach(n=>n.onclick=()=>{
+    $$('#fjChain .cnode').forEach(x=>x.classList.remove('hl'));n.classList.add('hl');
+    $('#chainInfo').innerHTML=`<b>${n.textContent}：</b>${desc[+n.dataset.ci]}`;
+  });
+  $('#chainInfo').innerHTML=`<b>${FJ.chain[0]}：</b>${desc[0]}`;
+};
+
+// ---------- 章节通用壳 ----------
+function vChapter(id){
+  const c=CHAPTERS.find(x=>x.id===id);const viz=CH_VIZ[id]||[];
+  const kp=c.kp.map(k=>`<div class="mm-unit"><div class="u-name">${k.u}</div><div class="u-pts">${k.p}</div></div>`).join('');
+  return `<div class="card"><div class="card-title"><span class="dot" style="background:${c.color}"></span>${c.title}</div>
+    <div class="card-sub">${c.desc}</div><div class="mm">${kp}</div></div>
+    <div class="section-h">交互式可视化模块 <span class="line"></span></div>
+    ${viz.map(v=>vizCard(v)).join('')}`;
+}
+function vizCard(v){return `<div class="viz"><div class="viz-head"><div class="viz-ico" style="background:${v.color||'var(--brand-soft)'}">${v.ico}</div>
+  <div><h3>${v.title}</h3><p>${v.sub}</p></div></div><div class="viz-body">${v.body}</div></div>`;}
+const CH_VIZ={};
+
+// ========== 第1章 可视化 ==========
+CH_VIZ.c1=[
+  {ico:'🎯',color:'var(--brand-soft)',title:'① 质点模型 · 能不能看作质点？',sub:'点击情境，判断物体能否简化为质点',
+   body:`<div class="seg" id="ptSeg"><button class="active" data-p="0">地球公转</button><button data-p="1">地球自转</button><button data-p="2">火车过桥</button><button data-p="3">火车从甲地到乙地</button></div>
+     <div id="ptAns" class="q" style="background:var(--panel);margin:14px 0 0"></div>
+     <div class="note info">🔑 <b>判断标准：</b>物体的大小和形状对所研究问题的影响能否忽略。能忽略→可看作质点；不能→不可。同一物体在不同问题中结论可能不同。</div>`},
+  {ico:'📏',color:'var(--green-soft)',title:'② 位移与路程 · 同样是"A到B"',sub:'看不同路径，比较路程与位移大小',
+   body:`<div class="viz-controls"><label>选择路径：</label><div class="seg" id="pathSeg"><button class="active" data-r="0">直线</button><button data-r="1">折线</button><button data-r="2">曲线</button></div></div>
+     <div class="cv-wrap"><canvas id="pathCv" width="720" height="240"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">路程（轨迹长）</div><div class="v" id="lu">—</div></div><div class="readout"><div class="l">位移大小（直线距离）</div><div class="v" id="wei">—</div></div></div>
+     <div class="note tip">💡 位移是矢量（有方向，从起点指向终点），路程是标量。只有单向直线运动时，路程才等于位移大小。</div>`},
+  {ico:'⚡',color:'var(--purple-soft)',title:'③ 加速度 · "速度变化快慢"直观感受',sub:'调节加速度，看速度如何变化、a 与 v 方向关系',
+   body:`<div class="viz-controls"><label>加速度 a =</label><input type="range" id="a1Range" min="-6" max="6" step="0.5" value="3"><span class="tag p" id="a1Val">3.0 m/s²</span>
+     <label style="margin-left:10px">初速度 v₀ = 5 m/s</label></div>
+     <div class="cv-wrap"><canvas id="a1Cv" width="720" height="230"></canvas></div>
+     <div id="a1State" class="note info"></div>`},
+];
+MOUNT.c1=()=>{
+  const pts=[
+    {ok:true,why:'地球直径相对公转轨道半径极小，大小可忽略——可看作质点。'},
+    {ok:false,why:'研究自转时，地球上各点运动不同，大小形状不可忽略——不可看作质点。'},
+    {ok:false,why:'火车长度与桥长相近，过桥时间取决于车长——不可看作质点。'},
+    {ok:true,why:'甲地到乙地距离远大于车长，车长可忽略——可看作质点。'},
+  ];
+  const showPt=i=>{const p=pts[i];$('#ptAns').innerHTML=`<div class="qt"><span class="tag ${p.ok?'g':'r'}" style="font-size:13px">${p.ok?'✓ 可以':'✗ 不可以'}</span> 看作质点</div><div class="opts">${p.why}</div>`;};
+  $$('#ptSeg button').forEach(b=>b.onclick=()=>{$$('#ptSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showPt(+b.dataset.p);});showPt(0);
+
+  const pctx=$('#pathCv').getContext('2d');
+  const routes=[[[80,190],[640,190]],[[80,190],[300,70],[640,190]],[[80,190],[250,60],[470,60],[640,190]]];
+  const drawPath=i=>{
+    pctx.clearRect(0,0,720,240);const pts2=routes[i];
+    // 起点终点
+    pctx.fillStyle='#10b981';pctx.beginPath();pctx.arc(80,190,7,0,Math.PI*2);pctx.fill();
+    pctx.fillStyle='#ef4444';pctx.beginPath();pctx.arc(640,190,7,0,Math.PI*2);pctx.fill();
+    pctx.fillStyle='#64748b';pctx.font='12px sans-serif';pctx.fillText('A 起点',60,220);pctx.fillText('B 终点',615,220);
+    // 位移（虚线直线）
+    pctx.strokeStyle='#94a3b8';pctx.setLineDash([6,4]);pctx.lineWidth=2;pctx.beginPath();pctx.moveTo(80,190);pctx.lineTo(640,190);pctx.stroke();pctx.setLineDash([]);
+    // 路径
+    pctx.strokeStyle='#0ea5e9';pctx.lineWidth=3;pctx.beginPath();
+    if(i===2){pctx.moveTo(80,190);pctx.bezierCurveTo(200,40,520,40,640,190);}
+    else{pts2.forEach((p,k)=>k?pctx.lineTo(p[0],p[1]):pctx.moveTo(p[0],p[1]));}
+    pctx.stroke();
+    pctx.fillStyle='#0ea5e9';pctx.font='13px sans-serif';pctx.fillText('实际路径（路程）',300,i===0?175:50);
+    // 计算
+    let len;if(i===0)len=560;else if(i===1)len=Math.hypot(220,120)*2;else len=560*1.18;
+    $('#lu').textContent=len.toFixed(0)+' (单位)';$('#wei').textContent='560 (单位)';
+  };
+  $$('#pathSeg button').forEach(b=>b.onclick=()=>{$$('#pathSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');drawPath(+b.dataset.r);});drawPath(0);
+
+  const actx=$('#a1Cv').getContext('2d');
+  const drawA=(a)=>{
+    actx.clearRect(0,0,720,230);
+    // 数轴
+    actx.strokeStyle='#cbd5e1';actx.lineWidth=2;actx.beginPath();actx.moveTo(30,115);actx.lineTo(690,115);actx.stroke();
+    // v0 箭头
+    actx.fillStyle='#0ea5e9';actx.fillRect(120,105,60,20);actx.font='13px sans-serif';actx.fillText('v₀=5',110,95);
+    // Δv 箭头（加速度方向）
+    const w=Math.abs(a)*18,x=a>=0?180:180-w;
+    actx.fillStyle=a>=0?'#10b981':'#ef4444';actx.fillRect(x,105,Math.max(w,3),20);
+    actx.fillText('Δv (a方向)',x,140);
+    // 结果 v
+    const v=5+a*2;
+    actx.fillStyle='#8b5cf6';actx.fillRect(120,60,Math.abs(v)*18,16);
+    actx.fillText('2秒后 v='+v.toFixed(1),120,50);
+    $('#a1Val').textContent=a.toFixed(1)+' m/s²';
+    let st;
+    if(Math.abs(a)<0.1)st='<b>a=0：</b>速度不变，匀速运动。';
+    else if(a>0)st=`<b>a 与 v₀ 同向（a>0）：</b>速度增大，物体<b>加速</b>。2 秒后 v = 5 + (${a})×2 = ${v.toFixed(1)} m/s。`;
+    else st=`<b>a 与 v₀ 反向（a<0）：</b>速度减小，物体<b>减速</b>${v<0?'，2 秒后已反向运动':''}。v = 5 + (${a})×2 = ${v.toFixed(1)} m/s。`;
+    $('#a1State').innerHTML=st;
+  };
+  $('#a1Range').oninput=e=>drawA(parseFloat(e.target.value));drawA(3);
+};
+
+// ========== 第2章 可视化 ==========
+CH_VIZ.c2=[
+  {ico:'📊',color:'var(--brand-soft)',title:'① v-t 图像 · 斜率与面积',sub:'调初速度与加速度，看 v-t 图如何变化；面积就是位移',
+   body:`<div class="viz-controls"><label>初速度 v₀</label><input type="range" id="v0r" min="0" max="10" step="0.5" value="2"><span class="tag" id="v0v">2.0</span>
+     <label>加速度 a</label><input type="range" id="ar" min="-3" max="5" step="0.5" value="2"><span class="tag p" id="av">2.0</span>
+     <label>时间 t</label><input type="range" id="tr" min="1" max="6" step="0.5" value="4"><span class="tag g" id="tv">4.0</span></div>
+     <div class="cv-wrap"><canvas id="vtCv" width="720" height="290"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">末速度 v = v₀+at</div><div class="v" id="vtEnd">—</div></div>
+       <div class="readout"><div class="l">位移（面积）</div><div class="v" id="vtArea">—</div></div></div>`},
+  {ico:'🧮',color:'var(--green-soft)',title:'② 位移公式 · 边算边看',sub:'三组公式知三求二，选一组实时验算',
+   body:`<div class="seg" id="calcSeg"><button class="active" data-c="0">x = v₀t+½at²</button><button data-c="1">v²-v₀²=2ax</button><button data-c="2">平均速度法</button></div>
+     <div id="calcBox" style="margin-top:14px"></div>`},
+  {ico:'🪂',color:'var(--purple-soft)',title:'③ 自由落体 · 与 g 有关',sub:'点击下落，看位移与速度按什么规律增长',
+   body:`<div class="viz-controls"><button class="btn primary" id="dropGo">▶ 释放小球</button><button class="btn" id="dropRst">重置</button>
+     <label>重力加速度 g</label><div class="seg" id="gSeg"><button class="active" data-g="9.8">9.8</button><button data-g="10">10</button></div></div>
+     <div class="cv-wrap"><canvas id="fallCv" width="720" height="250"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">下落时间</div><div class="v" id="fallT">0.00<small> s</small></div></div>
+       <div class="readout"><div class="l">位移 h=½gt²</div><div class="v" id="fallH">0.0<small> m</small></div></div>
+       <div class="readout"><div class="l">速度 v=gt</div><div class="v" id="fallV">0.0<small> m/s</small></div></div></div>
+     <div class="note info">🔑 自由落体是初速为零、a=g 的匀加速直线运动。位移与时间的<b>平方</b>成正比——相等时间内下落距离越来越大。</div>`},
+];
+MOUNT.c2=()=>{
+  // v-t 图
+  const vctx=$('#vtCv').getContext('2d');
+  const drawVT=()=>{
+    const v0=parseFloat($('#v0r').value),a=parseFloat($('#ar').value),T=parseFloat($('#tr').value);
+    $('#v0v').textContent=v0.toFixed(1);$('#av').textContent=a.toFixed(1);$('#tv').textContent=T.toFixed(1);
+    const vend=v0+a*T;
+    $('#vtEnd').innerHTML=vend.toFixed(2)+' <small>m/s</small>';
+    // 梯形面积（可能跨零，用代数面积）
+    const area=v0*T+0.5*a*T*T;
+    $('#vtArea').innerHTML=area.toFixed(2)+' <small>m</small>';
+    const L=55,B=250,R=700,Tp=15,vmax=Math.max(10,Math.abs(vend)+2,v0+2),vmin=Math.min(0,vend-1);
+    vctx.clearRect(0,0,720,290);
+    // 网格
+    vctx.strokeStyle='#e2e8f0';vctx.lineWidth=1;
+    for(let k=0;k<=4;k++){const y=Tp+k*(B-Tp)/4;vctx.beginPath();vctx.moveTo(L,y);vctx.lineTo(R,y);vctx.stroke();}
+    // 坐标轴
+    vctx.strokeStyle='#334155';vctx.lineWidth=2;vctx.beginPath();vctx.moveTo(L,Tp);vctx.lineTo(L,B);vctx.lineTo(R,B);vctx.stroke();
+    const yOf=v=>B-((v-vmin)/(vmax-vmin))*(B-Tp);
+    // 零线
+    if(vmin<0){vctx.strokeStyle='#cbd5e1';vctx.setLineDash([4,3]);vctx.beginPath();vctx.moveTo(L,yOf(0));vctx.lineTo(R,yOf(0));vctx.stroke();vctx.setLineDash([]);}
+    const xOf=t=>L+(t/6)*(R-L);
+    // 面积填充
+    vctx.beginPath();vctx.moveTo(xOf(0),yOf(0));vctx.lineTo(xOf(0),yOf(v0));vctx.lineTo(xOf(T),yOf(vend));vctx.lineTo(xOf(T),yOf(0));vctx.closePath();
+    vctx.fillStyle='rgba(14,165,233,.18)';vctx.fill();
+    // 直线
+    vctx.strokeStyle='#0ea5e9';vctx.lineWidth=3;vctx.beginPath();vctx.moveTo(xOf(0),yOf(v0));vctx.lineTo(xOf(T),yOf(vend));vctx.stroke();
+    // 标注
+    vctx.fillStyle='#b45309';vctx.font='13px sans-serif';vctx.fillText('面积 = 位移',xOf(T)-180,yOf(vend)-12);
+    vctx.fillStyle='#64748b';vctx.font='11px sans-serif';vctx.fillText('v (m/s)',12,25);vctx.fillText('t (s)',R-30,B+16);
+    // 斜率标注
+    vctx.fillStyle='#8b5cf6';vctx.fillText('斜率 a='+a.toFixed(1),L+20,Tp+18);
+  };
+  ['v0r','ar','tr'].forEach(id=>$('#'+id).oninput=drawVT);drawVT();
+
+  // 位移公式计算
+  const calcData=[
+    {f:'x = v₀t + ½at²',vars:[['v₀',2,'m/s'],['a',3,'m/s²'],['t',4,'s']],calc:v=>v[0]*v[2]+0.5*v[1]*v[2]*v[2],res:'x = 2×4 + ½×3×16 = 8 + 24 = <b>32 m</b>'},
+    {f:'v² - v₀² = 2ax',vars:[['v₀',2,'m/s'],['v',14,'m/s'],['a',3,'m/s²']],calc:v=>(v[1]*v[1]-v[0]*v[0])/(2*v[2]),res:'x = (14²-2²)/(2×3) = 192/6 = <b>32 m</b>'},
+    {f:'x = v̄t = (v₀+v)/2 · t',vars:[['v₀',2,'m/s'],['v',14,'m/s'],['t',4,'s']],calc:v=>(v[0]+v[1])/2*v[2],res:'x = (2+14)/2 × 4 = 8×4 = <b>32 m</b>'},
+  ];
+  const showCalc=i=>{const d=calcData[i];
+    $('#calcBox').innerHTML=`<div style="font-size:20px;font-family:'Cambria Math',serif;color:var(--brand-2);margin-bottom:10px">${d.f}</div>
+      <div class="viz-controls">${d.vars.map((v,k)=>`<label>${v[0]}</label><input type="range" data-cv="${k}" min="1" max="16" step="0.5" value="${v[1]}"><span class="tag" id="cv${k}">${v[1]} ${v[2]}</span>`).join('')}</div>
+      <div class="readout" style="margin-top:12px"><div class="l">计算结果 x</div><div class="v" id="calcRes"></div></div>
+      <div class="note tip" style="margin-top:8px">默认数据（v₀=2, a=3, t=4, v=14）三种方法都得到 <b>32 m</b>——公式之间是一致的，选已知量最多的那个用。</div>`;
+    const upd=()=>{const vs=d.vars.map((v,k)=>parseFloat($(`[data-cv="${k}"]`).value));
+      vs.forEach((val,k)=>$('#cv'+k).textContent=val+' '+d.vars[k][2]);
+      $('#calcRes').innerHTML=d.calc(vs).toFixed(2)+' <small>m</small>';};
+    $$('[data-cv]').forEach(el=>el.oninput=upd);upd();
+  };
+  $$('#calcSeg button').forEach(b=>b.onclick=()=>{$$('#calcSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');showCalc(+b.dataset.c);});showCalc(0);
+
+  // 自由落体
+  const fctx=$('#fallCv').getContext('2d');let fallTimer=null,fallT=0,gv=9.8;
+  const drawFall=()=>{
+    fctx.clearRect(0,0,720,250);
+    fctx.fillStyle='#94a3b8';fctx.fillRect(80,40,560,6); // 顶
+    const H=180, h=Math.min(0.5*gv*fallT*fallT,H);
+    const y=46+h;
+    fctx.beginPath();fctx.arc(360,y,12,0,Math.PI*2);fctx.fillStyle='#ef4444';fctx.fill();
+    // 轨迹虚线
+    fctx.strokeStyle='#cbd5e1';fctx.setLineDash([4,4]);fctx.beginPath();fctx.moveTo(360,52);fctx.lineTo(360,226);fctx.stroke();fctx.setLineDash([]);
+    // 高度标注
+    fctx.strokeStyle='#0ea5e9';fctx.lineWidth=2;fctx.beginPath();fctx.moveTo(400,46);fctx.lineTo(400,y);fctx.stroke();
+    fctx.fillStyle='#0ea5e9';fctx.font='13px sans-serif';fctx.fillText('h='+(0.5*gv*fallT*fallT).toFixed(1)+'m',410,(46+y)/2);
+    $('#fallT').innerHTML=fallT.toFixed(2)+'<small> s</small>';
+    $('#fallH').innerHTML=(0.5*gv*fallT*fallT).toFixed(1)+'<small> m</small>';
+    $('#fallV').innerHTML=(gv*fallT).toFixed(1)+'<small> m/s</small>';
+    if(h>=H&&fallTimer){clearInterval(fallTimer);fallTimer=null;}
+  };
+  drawFall();
+  $('#dropGo').onclick=()=>{if(fallTimer)clearInterval(fallTimer);fallT=0;fallTimer=setInterval(()=>{fallT+=0.05;drawFall();},50);};
+  $('#dropRst').onclick=()=>{if(fallTimer)clearInterval(fallTimer);fallTimer=null;fallT=0;drawFall();};
+  $$('#gSeg button').forEach(b=>b.onclick=()=>{$$('#gSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');gv=parseFloat(b.dataset.g);});
+};
+
+// ========== 第3章 可视化 ==========
+CH_VIZ.c3=[
+  {ico:'🌀',color:'var(--purple-soft)',title:'① 胡克定律 · 弹簧的 F = kx',sub:'调劲度系数 k 和拉力 F，看伸长量与图像斜率',
+   body:`<div class="viz-controls"><label>劲度系数 k</label><input type="range" id="kR" min="20" max="200" step="10" value="100"><span class="tag p" id="kV">100</span>
+     <label>拉力 F</label><input type="range" id="fR" min="0" max="20" step="0.5" value="6"><span class="tag" id="fV">6.0</span></div>
+     <div class="cv-wrap"><canvas id="springCv" width="720" height="210"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">伸长量 x = F/k</div><div class="v" id="springX">—</div></div>
+       <div class="readout"><div class="l">劲度系数（图像斜率）</div><div class="v" id="springK">—</div></div></div>
+     <div class="note info">🔑 F-x 图像是过原点的直线，<b>斜率就是劲度系数 k</b>。k 越大弹簧越"硬"，同样拉力下伸长越小。</div>`},
+  {ico:'🧱',color:'var(--amber-soft)',title:'② 摩擦力 · 从静摩擦到滑动摩擦',sub:'逐渐增大拉力，看静摩擦力如何"顶住"直到临界',
+   body:`<div class="viz-controls"><label>水平拉力 F</label><input type="range" id="frR" min="0" max="14" step="0.5" value="3"><span class="tag a" id="frV">3.0</span>
+     <label>最大静摩擦力 ≈ 8 N</label></div>
+     <div class="cv-wrap"><canvas id="fricCv" width="720" height="200"></canvas></div>
+     <div id="fricState" class="note warn"></div>`},
+];
+MOUNT.c3=()=>{
+  // 弹簧
+  const sctx=$('#springCv').getContext('2d');
+  const drawSpring=()=>{
+    const k=parseFloat($('#kR').value),F=parseFloat($('#fR').value),x=F/k*100; // cm 视觉放大
+    $('#kV').textContent=k;$('#fV').textContent=F.toFixed(1);
+    $('#springX').innerHTML=(F/k*100).toFixed(2)+' <small>cm</small>';
+    $('#springK').innerHTML=k+' <small>N/m</small>';
+    sctx.clearRect(0,0,720,210);
+    // 墙
+    sctx.fillStyle='#64748b';sctx.fillRect(80,60,14,110);
+    sctx.strokeStyle='#94a3b8';sctx.lineWidth=2;
+    for(let i=0;i<7;i++){sctx.beginPath();sctx.moveTo(66,65+i*16);sctx.lineTo(80,60+i*16);sctx.stroke();}
+    // 弹簧（锯齿）
+    const start=94,end=430+Math.min(x,220),y=115;
+    sctx.strokeStyle='#8b5cf6';sctx.lineWidth=3;sctx.beginPath();sctx.moveTo(start,y);
+    const coils=12,len=end-start;
+    for(let i=1;i<=coils;i++){const px=start+len*i/coils;sctx.lineTo(px-6,y+(i%2?18:-18));}
+    sctx.lineTo(end,y);sctx.stroke();
+    // 物块
+    sctx.fillStyle='#0ea5e9';sctx.fillRect(end,y-22,54,44);
+    // 拉力箭头
+    sctx.strokeStyle='#ef4444';sctx.lineWidth=3;sctx.beginPath();sctx.moveTo(end+54,y);sctx.lineTo(end+54+Math.min(F*5,120),y);sctx.stroke();
+    sctx.fillStyle='#ef4444';sctx.font='13px sans-serif';sctx.fillText('F='+F+'N',end+60,y-10);
+    // 伸长标注
+    sctx.strokeStyle='#10b981';sctx.setLineDash([4,3]);sctx.beginPath();sctx.moveTo(430,y+35);sctx.lineTo(end,y+35);sctx.stroke();sctx.setLineDash([]);
+    sctx.fillStyle='#10b981';sctx.fillText('x', (430+end)/2, y+52);
+  };
+  $('#kR').oninput=drawSpring;$('#fR').oninput=drawSpring;drawSpring();
+
+  // 摩擦力
+  const fctx=$('#fricCv').getContext('2d');const FMAX=8;
+  const drawFric=()=>{
+    const F=parseFloat($('#frR').value);$('#frV').textContent=F.toFixed(1);
+    fctx.clearRect(0,0,720,200);
+    // 地面
+    fctx.fillStyle='#cbd5e1';fctx.fillRect(40,150,640,8);
+    for(let i=0;i<20;i++){fctx.strokeStyle='#94a3b8';fctx.beginPath();fctx.moveTo(45+i*32,158);fctx.lineTo(35+i*32,168);fctx.stroke();}
+    // 物块
+    const bx=300;fctx.fillStyle='#f59e0b';fctx.fillRect(bx,100,70,50);
+    // 拉力箭头（右）
+    const fw=Math.min(F*10,180);fctx.strokeStyle='#ef4444';fctx.lineWidth=3;fctx.beginPath();fctx.moveTo(bx+70,125);fctx.lineTo(bx+70+fw,125);fctx.stroke();
+    fctx.fillStyle='#ef4444';fctx.font='13px sans-serif';fctx.fillText('F='+F.toFixed(1)+'N',bx+80,115);
+    let st;
+    if(F<=FMAX){
+      const x=bx+Math.min(F*2,16);
+      fctx.strokeStyle='#10b981';fctx.lineWidth=3;fctx.beginPath();fctx.moveTo(bx,140);fctx.lineTo(bx-Math.min(F*9,150),140);fctx.stroke();
+      fctx.fillStyle='#10b981';fctx.fillText('静摩擦 f='+F.toFixed(1)+'N',bx-Math.min(F*9,150)-10,135);
+      st=`<b>静止：</b>静摩擦力与拉力等大反向（f=F=${F.toFixed(1)} N），随拉力增大而增大。"静摩擦是个变色龙，你推多大它就顶多大"——但不超过最大静摩擦力 ${FMAX} N。`;
+    }else{
+      fctx.fillStyle='#ef4444';fctx.fillText('物体开始滑动！',bx-20,90);
+      st=`<b>滑动：</b>拉力 ${F.toFixed(1)} N 超过最大静摩擦力 ${FMAX} N，物体开始运动，摩擦力变为滑动摩擦力 f=μN（恒定），不再随拉力增大。`;
+    }
+    $('#fricState').innerHTML=st;
+  };
+  $('#frR').oninput=drawFric;drawFric();
+};
+
+// ========== 第4章 可视化 ==========
+CH_VIZ.c4=[
+  {ico:'➕',color:'var(--amber-soft)',title:'① 力的合成 · 平行四边形定则',sub:'调两个分力的大小与夹角，看合力怎么变',
+   body:`<div class="viz-controls"><label>F₁</label><input type="range" id="f1r" min="1" max="12" step="0.5" value="6"><span class="tag" id="f1v">6</span>
+     <label>F₂</label><input type="range" id="f2r" min="1" max="12" step="0.5" value="8"><span class="tag" id="f2v">8</span>
+     <label>夹角 θ</label><input type="range" id="thr" min="0" max="180" step="5" value="60"><span class="tag a" id="thv">60°</span></div>
+     <div class="cv-wrap"><canvas id="paraCv" width="720" height="300"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">合力大小 F</div><div class="v" id="paraF">—</div></div>
+       <div class="readout"><div class="l">范围 |F₁-F₂|~F₁+F₂</div><div class="v" id="paraRange" style="font-size:14px">—</div></div></div>`},
+  {ico:'⚖️',color:'var(--green-soft)',title:'② 三力平衡 · 2025 福建风动石模型',sub:'调风力，看地面作用力如何变化（整体法）',
+   body:`<div class="viz-controls"><label>水平风力 F</label><input type="range" id="windR" min="0" max="16" step="0.5" value="6"><span class="tag a" id="windV">6</span>
+     <label>重力 G = 10 N（固定）</label></div>
+     <div class="cv-wrap"><canvas id="balCv" width="720" height="240"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">无风时 F₁</div><div class="v">10.0 <small>N</small></div></div>
+       <div class="readout"><div class="l">有风时 F₂=√(G²+F²)</div><div class="v" id="balF2">—</div></div></div>
+     <div class="note tip">💡 这就是 <b>2025 福建卷第 1 题</b>：把"地面对石头的作用力"看成一个合力（支持力+摩擦力的合），它必须与重力、风力平衡，所以 F₂ = √(G²+F²) > G = F₁。</div>`},
+];
+MOUNT.c4=()=>{
+  // 平行四边形
+  const pctx=$('#paraCv').getContext('2d');
+  const drawPara=()=>{
+    const f1=parseFloat($('#f1r').value),f2=parseFloat($('#f2r').value),th=parseFloat($('#thr').value)*Math.PI/180;
+    $('#f1v').textContent=f1;$('#f2v').textContent=f2;$('#thv').textContent=(th*180/Math.PI)+'°';
+    const F=Math.sqrt(f1*f1+f2*f2+2*f1*f2*Math.cos(th));
+    $('#paraF').innerHTML=F.toFixed(2)+' <small>N</small>';
+    $('#paraRange').textContent=Math.abs(f1-f2).toFixed(0)+' ~ '+(f1+f2).toFixed(0)+' N';
+    pctx.clearRect(0,0,720,300);
+    const cx=200,cy=230,sc=22;
+    const x1=cx+f1*sc*Math.cos(th),y1=cy-f1*sc*Math.sin(th); // F1 斜上
+    const x2=cx+f2*sc,y2=cy; // F2 水平右
+    const rx=x1+x2-cx,ry=y1+y2-cy;
+    // 平行四边形
+    pctx.fillStyle='rgba(139,92,246,.10)';pctx.beginPath();pctx.moveTo(cx,cy);pctx.lineTo(x2,y2);pctx.lineTo(rx,ry);pctx.lineTo(x1,y1);pctx.closePath();pctx.fill();
+    // F1
+    pctx.strokeStyle='#0ea5e9';pctx.lineWidth=3;pctx.beginPath();pctx.moveTo(cx,cy);pctx.lineTo(x1,y1);pctx.stroke();
+    // F2
+    pctx.strokeStyle='#10b981';pctx.beginPath();pctx.moveTo(cx,cy);pctx.lineTo(x2,y2);pctx.stroke();
+    // 虚边
+    pctx.strokeStyle='#cbd5e1';pctx.setLineDash([5,4]);pctx.lineWidth=2;pctx.beginPath();pctx.moveTo(x1,y1);pctx.lineTo(rx,ry);pctx.moveTo(x2,y2);pctx.lineTo(rx,ry);pctx.stroke();pctx.setLineDash([]);
+    // 合力
+    pctx.strokeStyle='#ef4444';pctx.lineWidth=4;pctx.beginPath();pctx.moveTo(cx,cy);pctx.lineTo(rx,ry);pctx.stroke();
+    pctx.fillStyle='#ef4444';pctx.font='bold 14px sans-serif';pctx.fillText('合力 F='+F.toFixed(1)+'N',rx+8,ry-6);
+    pctx.fillStyle='#0ea5e9';pctx.font='12px sans-serif';pctx.fillText('F₁='+f1,(cx+x1)/2,y1-6);
+    pctx.fillStyle='#10b981';pctx.fillText('F₂='+f2,(cx+x2)/2,cy+18);
+  };
+  ['f1r','f2r','thr'].forEach(id=>$('#'+id).oninput=drawPara);drawPara();
+
+  // 三力平衡
+  const bctx=$('#balCv').getContext('2d');
+  const drawBal=()=>{
+    const F=parseFloat($('#windR').value),G=10,F2=Math.sqrt(G*G+F*F);$('#windV').textContent=F;
+    $('#balF2').innerHTML=F2.toFixed(2)+' <small>N</small>';
+    bctx.clearRect(0,0,720,240);
+    // 石头
+    bctx.fillStyle='#64748b';bctx.beginPath();bctx.ellipse(300,150,46,34,-0.2,0,Math.PI*2);bctx.fill();
+    bctx.fillStyle='#475569';bctx.fillRect(240,184,180,10);
+    const cx=300,cy=150,sc=8;
+    // 重力向下
+    bctx.strokeStyle='#ef4444';bctx.lineWidth=3;bctx.beginPath();bctx.moveTo(cx,cy);bctx.lineTo(cx,cy+G*sc);bctx.stroke();
+    bctx.fillStyle='#ef4444';bctx.font='12px sans-serif';bctx.fillText('G=10N',cx+8,cy+G*sc);
+    // 风力向右
+    if(F>0){bctx.strokeStyle='#0ea5e9';bctx.beginPath();bctx.moveTo(cx,cy);bctx.lineTo(cx+F*sc,cy);bctx.stroke();bctx.fillStyle='#0ea5e9';bctx.fillText('风力 F='+F+'N',cx+10,cy-10);}
+    // 地面作用力 F2 = 向左上（平衡 G 和 F）
+    const fx=cx-F*sc,fy=cy-G*sc;
+    bctx.strokeStyle='#10b981';bctx.lineWidth=4;bctx.beginPath();bctx.moveTo(cx,cy);bctx.lineTo(fx,fy);bctx.stroke();
+    bctx.fillStyle='#10b981';bctx.font='bold 12px sans-serif';bctx.fillText('地面作用力 F₂='+F2.toFixed(1)+'N',fx-150,fy-8);
+    // 结论
+    bctx.fillStyle='#b45309';bctx.font='14px sans-serif';bctx.fillText('F₂ = √(G²+F²) > G = F₁  →  F₂ > F₁',430,60);
+  };
+  $('#windR').oninput=drawBal;drawBal();
+};
+
+// ========== 第5章 可视化 ==========
+CH_VIZ.c5=[
+  {ico:'🧪',color:'var(--brand-soft)',title:'① 探究 a 与 F、m 的关系',sub:'调合外力与质量，看 a 怎么变——这就是牛顿第二定律实验',
+   body:`<div class="viz-controls"><label>合外力 F</label><input type="range" id="nfR" min="1" max="12" step="0.5" value="6"><span class="tag" id="nfV">6</span>
+     <label>质量 m</label><input type="range" id="nmR" min="1" max="6" step="0.5" value="2"><span class="tag p" id="nmV">2</span></div>
+     <div class="cv-wrap"><canvas id="newtonCv" width="720" height="230"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">加速度 a = F/m</div><div class="v" id="naVal">—</div></div>
+       <div class="readout"><div class="l">2 秒后速度</div><div class="v" id="nvVal">—</div></div></div>
+     <div class="note info">🔑 <b>F 一定时 a∝1/m，m 一定时 a∝F</b>。实验用控制变量法，a-F 图像和 a-1/m 图像都过原点。要平衡摩擦力、钩码质量远小于小车质量。</div>`},
+  {ico:'🛗',color:'var(--purple-soft)',title:'② 超重与失重 · 电梯里的体重计',sub:'选运动状态，看视重（体重计示数）如何变化',
+   body:`<div class="viz-controls"><label>电梯状态：</label><div class="seg" id="liftSeg">
+       <button class="active" data-l="0">静止/匀速</button><button data-l="1">加速上升</button><button data-l="2">加速下降</button><button data-l="3">自由落体</button></div></div>
+     <div class="cv-wrap"><canvas id="liftCv" width="720" height="250"></canvas></div>
+     <div class="readouts"><div class="readout"><div class="l">真实重力 G</div><div class="v">600 <small>N</small></div></div>
+       <div class="readout"><div class="l">视重（体重计示数）</div><div class="v" id="liftN">—</div></div>
+       <div class="readout"><div class="l">状态</div><div class="v" id="liftState" style="font-size:15px">—</div></div></div>
+     <div class="note warn">⚠️ 超重失重只取决于<b>加速度方向</b>：a 向上→超重，a 向下→失重，与速度方向无关！完全失重时视重为零。</div>`},
+];
+MOUNT.c5=()=>{
+  // 牛顿第二定律
+  const nctx=$('#newtonCv').getContext('2d');
+  const drawNewton=()=>{
+    const F=parseFloat($('#nfR').value),m=parseFloat($('#nmR').value),a=F/m;
+    $('#nfV').textContent=F;$('#nmV').textContent=m;
+    $('#naVal').innerHTML=a.toFixed(2)+' <small>m/s²</small>';
+    $('#nvVal').innerHTML=(a*2).toFixed(2)+' <small>m/s</small>';
+    nctx.clearRect(0,0,720,230);
+    // 小车轨道
+    nctx.fillStyle='#cbd5e1';nctx.fillRect(60,170,600,8);
+    // 小车（质量可视化：块大小）
+    const bw=40+m*14;
+    nctx.fillStyle='#0ea5e9';nctx.fillRect(180,130,bw,40);
+    nctx.fillStyle='#fff';nctx.font='13px sans-serif';nctx.fillText('m='+m+'kg',190,155);
+    // 拉力
+    nctx.strokeStyle='#ef4444';nctx.lineWidth=3;nctx.beginPath();nctx.moveTo(180+bw,150);nctx.lineTo(180+bw+Math.min(F*10,140),150);nctx.stroke();
+    nctx.fillStyle='#ef4444';nctx.fillText('F='+F+'N',180+bw+8,140);
+    // 加速度箭头
+    nctx.strokeStyle='#8b5cf6';nctx.lineWidth=3;nctx.beginPath();nctx.moveTo(180,120);nctx.lineTo(180+Math.min(a*22,150),120);nctx.stroke();
+    nctx.fillStyle='#8b5cf6';nctx.fillText('a='+a.toFixed(1)+'m/s²',185,112);
+    nctx.fillStyle='#64748b';nctx.font='14px sans-serif';nctx.fillText('a = F / m = '+F+' / '+m+' = '+a.toFixed(2)+' m/s²',400,60);
+  };
+  $('#nfR').oninput=drawNewton;$('#nmR').oninput=drawNewton;drawNewton();
+
+  // 电梯
+  const lctx=$('#liftCv').getContext('2d');const lifts=[
+    {n:'600 N（正常）',st:'平衡',a:0},{n:'900 N',st:'超重',a:5},{n:'300 N',st:'失重',a:-5},{n:'0 N',st:'完全失重',a:-10},
+  ];
+  const drawLift=i=>{
+    const d=lifts[i];$('#liftN').textContent=d.n;$('#liftState').textContent=d.st;
+    $('#liftState').style.color=i===1?'#b91c1c':(i>=2?'#075985':'#047857');
+    lctx.clearRect(0,0,720,250);
+    // 电梯厢
+    lctx.strokeStyle='#94a3b8';lctx.lineWidth=3;lctx.strokeRect(270,20,180,200);
+    // 体重计
+    lctx.fillStyle='#cbd5e1';lctx.fillRect(315,190,90,14);
+    // 人
+    lctx.fillStyle='#f59e0b';lctx.beginPath();lctx.arc(360,130,20,0,Math.PI*2);lctx.fill();
+    lctx.fillRect(345,150,30,40);
+    // 示数
+    lctx.fillStyle='#0ea5e9';lctx.font='bold 16px sans-serif';lctx.fillText(d.n,300,183);
+    // 加速度方向
+    if(d.a!==0){lctx.strokeStyle='#8b5cf6';lctx.lineWidth=3;lctx.beginPath();
+      const y1=110,y2=d.a>0?50:170;lctx.moveTo(470,y1);lctx.lineTo(470,y2);lctx.stroke();
+      lctx.fillStyle='#8b5cf6';lctx.font='13px sans-serif';lctx.fillText('a '+(d.a>0?'↑':'↓')+' '+Math.abs(d.a)+'m/s²',485,(y1+y2)/2);
+    }
+    lctx.fillStyle='#64748b';lctx.font='13px sans-serif';lctx.fillText(d.st+(i===3?'（a=g 向下）':''),290,250);
+  };
+  $$('#liftSeg button').forEach(b=>b.onclick=()=>{$$('#liftSeg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');drawLift(+b.dataset.l);});drawLift(0);
+};
+
+// ========== 福建真题可视化拆解 ==========
+function vZhenti(){
+  const cards=ZHENTI.map((z,i)=>`<div class="zt-card">
+    <div class="zt-head"><span class="yr">${z.year}</span><span class="tag" style="background:${z.color}22;color:${z.color}">${z.tag}</span>
+      <h3>${z.no} · ${z.title}</h3><span class="lv ${z.level}">${z.level}</span></div>
+    <div class="zt-body">
+      <div class="zt-stem">📋 <b>真题情境：</b>${z.stem}</div>
+      <div class="zt-grid">
+        <div><div class="lab-panel-t">建模链条（点击高亮）</div><div class="chain" id="chain-${i}">
+          ${z.chain.map((c,k)=>`${k?`<span class="carr">→</span>`:''}<span class="cnode ${k===0?'hl':''}" data-k="${k}">${c}</span>`).join('')}</div>
+          <div id="chaind-${i}" class="note info" style="margin-top:6px"></div>
+          <div class="lab-panel-t" style="margin-top:14px">涉及考点</div>
+          <ul class="zt-pts">${z.points.map(p=>`<li>✓ ${p}</li>`).join('')}</ul>
+        </div>
+        <div><div class="lab-panel-t">可视化拆解</div><div class="viz-body" style="padding:12px" id="ztviz-${i}"></div></div>
+      </div>
+      <div class="note tip">🎯 <b>命题特点：</b>${z.note}</div>
+    </div></div>`).join('');
+  return `<div class="hero" style="background:linear-gradient(120deg,#be123c,#7c3aed)">
+    <h2>把福建真题的建模过程，一步步"看见" 🎯</h2>
+    <p>选了 2022-2025 福建卷 5 道典型力学题。每道题都按"情境→对象→受力/过程→规律→方程"拆开，并配可交互的可视化——看懂过程，比背答案更重要。</p>
+    <div class="hero-meta"><span>📐 5 道真题</span><span>🔗 建模链条</span><span>⚡ 交互拆解</span></div>
+  </div>
+  <div style="margin-top:20px">${cards}</div>`;
+}
+MOUNT.zhenti=()=>{
+  const chainDesc={
+    z1:['读 v-t 图，分几个运动阶段（直线段各对应匀变速）','研究对象＝运动员；分段看每一段','斜率求加速度 a，面积求位移 x','平均速度 v̄=x/t，按所求阶段计算'],
+    z2:['风动石始终静止——平衡问题','选风动石整体为研究对象（整体法！）','无风 F₁=mg；有风画力的平行四边形','F₂=√(G²+F²)>mg=F₁，故选 A'],
+    z3:['传送带顺时针转，A、B 用弹簧连接','比较 f_A=μ_A m_A g 与 f_B=μ_B m_B g','两者等大反向→系统合外力零→动量守恒','动量守恒求 v_B，能量关系求压缩量（答案 BD）'],
+    z4:['小火车各车厢质量相等，阻力与车重成正比','先整体法求加速度，再隔离法逐节求拉力','匀速 a=0：T₁:T₂:T₃=3:2:1','匀加速 a>0：按 Tᵢ=(剩余节数)·m(a+μg) 推导'],
+    z5:['物体沿斜面先上滑后下滑，给 Ek-x 图','读图：斜率是合外力，正负反映方向','上滑、下滑 respectively 列动能定理','联立求摩擦力与 gsinθ；g、θ 单独不可求（答案 BD）'],
+  };
+  ZHENTI.forEach((z,i)=>{
+    // 链条点击
+    $$(`#chain-${i} .cnode`).forEach(n=>n.onclick=()=>{
+      $$(`#chain-${i} .cnode`).forEach(x=>x.classList.remove('hl'));n.classList.add('hl');
+      $(`#chaind-${i}`).innerHTML=`<b>${n.textContent}：</b>${chainDesc[z.id][+n.dataset.k]}`;
+    });
+    $(`#chaind-${i}`).innerHTML=`<b>${z.chain[0]}：</b>${chainDesc[z.id][0]}`;
+    // 可视化
+    const host=$(`#ztviz-${i}`);
+    if(z.viz==='vt') host.innerHTML=vtViz();
+    else if(z.viz==='stone') host.innerHTML=stoneViz();
+    else if(z.viz==='belt') host.innerHTML=beltViz();
+    else if(z.viz==='train') host.innerHTML=trainViz();
+    else if(z.viz==='ekx') host.innerHTML=ekxViz();
+  });
+  // 挂载各真题可视化交互
+  mountVT();mountStone();mountBelt();mountTrain();mountEkx();
+};
+
+// --- 真题1：v-t 图像（2025 第13题） ---
+function vtViz(){return `<div class="viz-controls"><label>查看时刻 t</label><input type="range" id="zt1t" min="0" max="8" step="0.2" value="2"><span class="tag" id="zt1tv">2.0 s</span></div>
+  <canvas id="zt1cv" width="420" height="230"></canvas>
+  <div class="readouts" style="margin-top:10px"><div class="readout"><div class="l">该段加速度</div><div class="v" id="zt1a" style="font-size:14px">—</div></div>
+    <div class="readout"><div class="l">0~t 位移(面积)</div><div class="v" id="zt1x" style="font-size:14px">—</div></div></div>`;}
+function mountVT(){
+  const cv=$('#zt1cv');if(!cv)return;const ctx=cv.getContext('2d');
+  // 分段速度函数：0-3s 匀加速 0→6；3-5s 匀速6；5-8s 匀减速 6→0
+  const vel=t=>t<=3?2*t:(t<=5?6:6-2*(t-5));
+  const draw=()=>{
+    const T=parseFloat($('#zt1t').value);$('#zt1tv').textContent=T.toFixed(1)+' s';
+    ctx.clearRect(0,0,420,230);const L=40,B=200,R=405,Tp=15;
+    ctx.strokeStyle='#334155';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,Tp);ctx.lineTo(L,B);ctx.lineTo(R,B);ctx.stroke();
+    const xOf=t=>L+(t/8)*(R-L),yOf=v=>B-(v/8)*(B-Tp);
+    // 面积到 T
+    ctx.beginPath();ctx.moveTo(xOf(0),B);
+    for(let t=0;t<=T;t+=0.1)ctx.lineTo(xOf(t),yOf(vel(t)));
+    ctx.lineTo(xOf(T),B);ctx.closePath();ctx.fillStyle='rgba(14,165,233,.2)';ctx.fill();
+    // 曲线
+    ctx.strokeStyle='#0ea5e9';ctx.lineWidth=3;ctx.beginPath();
+    for(let t=0;t<=8;t+=0.1){t?ctx.lineTo(xOf(t),yOf(vel(t))):ctx.moveTo(xOf(t),yOf(vel(t)));}ctx.stroke();
+    // 当前点
+    ctx.beginPath();ctx.arc(xOf(T),yOf(vel(T)),5,0,Math.PI*2);ctx.fillStyle='#ef4444';ctx.fill();
+    // 加速度
+    const a=T<3?2:(T<5?0:-2);
+    $('#zt1a').textContent=a+' m/s²';
+    // 面积（分段积分）
+    let area=0;
+    if(T<=3)area=T*T; else if(T<=5)area=9+6*(T-3); else area=21+6*(T-5)-(T-5)*(T-5);
+    $('#zt1x').textContent=area.toFixed(1)+' m';
+    ctx.fillStyle='#64748b';ctx.font='10px sans-serif';ctx.fillText('v(m/s)',8,20);ctx.fillText('t(s)',R-20,B+14);
+  };
+  $('#zt1t').oninput=draw;draw();
+}
+
+// --- 真题2：风动石（2025 第1题） ---
+function stoneViz(){return `<div class="viz-controls"><label>风力 F</label><input type="range" id="zt2f" min="0" max="16" step="0.5" value="8"><span class="tag" id="zt2fv">8 N</span></div>
+  <canvas id="zt2cv" width="420" height="180"></canvas>
+  <div style="text-align:center;margin-top:8px;font-size:15px;font-weight:700;color:var(--ink)" id="zt2res">—</div>`;}
+function mountStone(){
+  const cv=$('#zt2cv');if(!cv)return;const ctx=cv.getContext('2d');const G=10;
+  const draw=()=>{
+    const F=parseFloat($('#zt2f').value),F2=Math.sqrt(G*G+F*F);$('#zt2fv').textContent=F+' N';
+    $('#zt2res').innerHTML=`F₁ = ${G} N &nbsp; F₂ = √(${G}²+${F}²) = ${F2.toFixed(1)} N <span class="tag g">F₂ > F₁ ✓</span>`;
+    ctx.clearRect(0,0,420,180);const cx=210,cy=90,sc=6;
+    // 力三角形：G 向下，F 向右，F2 平衡（左上）
+    ctx.strokeStyle='#ef4444';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx,cy+G*sc);ctx.stroke();
+    ctx.fillStyle='#ef4444';ctx.font='12px sans-serif';ctx.fillText('G='+G,cx+6,cy+G*sc-4);
+    ctx.strokeStyle='#0ea5e9';ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx+F*sc,cy);ctx.stroke();
+    ctx.fillStyle='#0ea5e9';ctx.fillText('风力='+F,cx+10,cy-8);
+    ctx.strokeStyle='#10b981';ctx.lineWidth=4;ctx.beginPath();ctx.moveTo(cx,cy);ctx.lineTo(cx-F*sc,cy-G*sc);ctx.stroke();
+    ctx.fillStyle='#10b981';ctx.font='bold 12px sans-serif';ctx.fillText('地面作用力 F₂',cx-F*sc-95,cy-G*sc-6);
+  };
+  $('#zt2f').oninput=draw;draw();
+}
+
+// --- 真题3：传送带弹簧（2025 第8题） ---
+function beltViz(){return `<div class="viz-controls"><label>A 初速度</label><input type="range" id="zt3v" min="1" max="4" step="0.1" value="2"><span class="tag" id="zt3vv">2.0</span>
+  <label>mA=1kg f_A=5N　mB=2kg f_B=5N</label></div>
+  <canvas id="zt3cv" width="420" height="170"></canvas>
+  <div class="note info" style="margin-top:6px;font-size:12px">两物块摩擦力<b>等大反向</b>（f_A=f_B=5N）→ A、B 系统合外力为零 → <b>动量守恒</b>：m_A·v₀ = m_A·v共 + m_B·v_B</div>
+  <div style="text-align:center;font-size:14px;font-weight:700;color:#047857" id="zt3res">—</div>`;}
+function mountBelt(){
+  const cv=$('#zt3cv');if(!cv)return;const ctx=cv.getContext('2d');
+  const draw=()=>{
+    const v0=parseFloat($('#zt3v').value);$('#zt3vv').textContent=v0.toFixed(1);
+    // 动量守恒：1*v0 = 1*1 + 2*vB  (A共速=1m/s)
+    const vB=(v0-1)/2;
+    ctx.clearRect(0,0,420,170);
+    // 传送带
+    ctx.fillStyle='#475569';ctx.fillRect(30,110,360,14);
+    ctx.fillStyle='#64748b';ctx.font='10px sans-serif';ctx.fillText('传送带 v=1m/s →',30,140);
+    // A B 块 + 弹簧
+    ctx.fillStyle='#0ea5e9';ctx.fillRect(90,80,44,30);
+    ctx.fillStyle='#8b5cf6';ctx.fillRect(250,80,54,30);
+    ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText('A',105,100);ctx.fillText('B',270,100);
+    // 弹簧
+    ctx.strokeStyle='#f59e0b';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(134,95);
+    for(let i=0;i<8;i++)ctx.lineTo(140+i*13,95+(i%2?7:-7));ctx.lineTo(250,95);ctx.stroke();
+    $('#zt3res').innerHTML=`A 共速(1m/s)时：v_B = (${v0.toFixed(1)}−1)/2 = <b>${vB.toFixed(2)} m/s</b> ${v0===2?'（真题 v₀=2 时得 0.5 m/s → 选 B ✓）':''}`;
+  };
+  $('#zt3v').oninput=draw;draw();
+}
+
+// --- 真题4：小火车连接体（2023 第5题） ---
+function trainViz(){return `<div class="viz-controls"><label>车厢节数 n</label><input type="range" id="zt4n" min="2" max="5" step="1" value="3"><span class="tag" id="zt4nv">3</span>
+  <label>加速度 a</label><div class="seg" id="zt4seg"><button class="active" data-a="0">匀速</button><button data-a="2">匀加速</button></div></div>
+  <canvas id="zt4cv" width="420" height="150"></canvas>
+  <div style="text-align:center;font-size:14px;font-weight:700;color:#b45309;margin-top:6px" id="zt4res">—</div>`;}
+function mountTrain(){
+  const cv=$('#zt4cv');if(!cv)return;const ctx=cv.getContext('2d');let acc=0;
+  const draw=()=>{
+    const n=parseInt($('#zt4n').value);$('#zt4nv').textContent=n;
+    ctx.clearRect(0,0,420,150);ctx.fillStyle='#cbd5e1';ctx.fillRect(20,120,380,8);
+    for(let i=0;i<n;i++){
+      ctx.fillStyle=i===0?'#ef4444':'#0ea5e9';ctx.fillRect(30+i*70,80,60,40);
+      ctx.fillStyle='#fff';ctx.font='11px sans-serif';ctx.fillText(i===0?'车头':i+'节',45+i*70,104);
+    }
+    // 拉力比：隔离法，第 k 节后面有 (n-k) 节，T∝ 后面质量
+    // T1 拉全部后面(n-1)节? 车头拉第1节车厢 => 后面(n-1)节
+    const ratios=[];for(let k=1;k<n;k++)ratios.push(n-k);
+    $('#zt4res').innerHTML=`T₁:T₂:… = <b>${ratios.join(':')}</b> ${n===3?'→ 3 节时 T₁:T₂:T₃=3:2:1':''} ${acc===0?'（匀速）':'（匀加速时各 T 整体加一项，但比例随 n 变化规律同上推导）'}`;
+  };
+  $('#zt4n').oninput=draw;
+  $$('#zt4seg button').forEach(b=>b.onclick=()=>{$$('#zt4seg button').forEach(x=>x.classList.remove('active'));b.classList.add('active');acc=parseFloat(b.dataset.a);draw();});
+  draw();
+}
+
+// --- 真题5：Ek-x 图像（2022） ---
+function ekxViz(){return `<canvas id="zt5cv" width="420" height="200"></canvas>
+  <div class="note info" style="margin-top:6px;font-size:12px">上滑段斜率 |k| = mgsinθ+f，下滑段斜率 = mgsinθ−f。<b>两式相加得 gsinθ，相减得 f</b>——可求摩擦力 f 与上滑时间，但 g、θ 不能单独确定。</div>
+  <div style="text-align:center;font-size:13px;font-weight:700;color:#b91c1c">可求：摩擦力 f、上滑时间　不可求：g、倾角 θ（答案 BD）</div>`;}
+function mountEkx(){
+  const cv=$('#zt5cv');if(!cv)return;const ctx=cv.getContext('2d');
+  ctx.clearRect(0,0,420,200);const L=45,B=175,R=400,Tp=20;
+  ctx.strokeStyle='#334155';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(L,Tp);ctx.lineTo(L,B);ctx.lineTo(R,B);ctx.stroke();
+  const xOf=x=>L+(x/4)*(R-L),yOf=e=>B-(e/10)*(B-Tp);
+  // 上滑：从 x=0,Ek=10 到 x=2,Ek=0（陡）；下滑回 x=0,Ek=?（缓）
+  ctx.strokeStyle='#ef4444';ctx.lineWidth=3;ctx.beginPath();ctx.moveTo(xOf(0),yOf(10));ctx.lineTo(xOf(2),yOf(0));ctx.stroke();
+  ctx.strokeStyle='#10b981';ctx.beginPath();ctx.moveTo(xOf(2),yOf(0));ctx.lineTo(xOf(0),yOf(4));ctx.stroke();
+  ctx.fillStyle='#ef4444';ctx.font='12px sans-serif';ctx.fillText('上滑（斜率绝对值大）',xOf(0.3),yOf(8));
+  ctx.fillStyle='#10b981';ctx.fillText('下滑（斜率小）',xOf(0.5),yOf(1.5));
+  ctx.fillStyle='#8b5cf6';ctx.font='11px sans-serif';ctx.fillText('斜率 = 合外力',xOf(2.2),60);
+  ctx.fillStyle='#64748b';ctx.fillText('Ek',10,25);ctx.fillText('x',R-15,B+14);
+}
+
+// ========== 课堂练习 ==========
+function vMaterials(){
+  const quiz=QUIZ.map(q=>`<div class="q"><div class="qt"><span class="tag ${q.type==='选择'?'p':q.type==='判断'?'a':'g'}">${q.type}</span> ${q.q}</div>
+    ${q.opts?`<div class="opts">${q.opts}</div>`:''}
+    <button class="btn sm" onclick="this.parentElement.classList.toggle('show')" style="margin-top:8px">显示答案</button>
+    <div class="ans">✅ ${q.ans}</div></div>`).join('');
+  return `<div class="card no-print" style="background:linear-gradient(120deg,var(--red-soft),var(--brand-soft));border:none">
+    <div class="card-title"><span class="dot" style="background:var(--red)"></span>课堂练习 · 福建卷风格</div>
+    <div class="card-sub">覆盖质点模型、运动图像、牛顿定律、共点力平衡、胡克定律等。答案点击展开，可打印。</div>
+    <button class="btn primary" onclick="window.print()">🖨️ 打印练习</button></div>
+    <div class="mat"><div class="card-title"><span class="dot"></span>练习题目</div>${quiz}</div>`;
+}
+MOUNT.materials=()=>{};
+
+// ========== 工具 & 启动 ==========
+let toastTimer=null;
+function toast(msg){const t=$('#toast');t.textContent=msg;t.classList.add('show');if(toastTimer)clearTimeout(toastTimer);toastTimer=setTimeout(()=>t.classList.remove('show'),2400);}
+renderSidebar();go('home');
+
+</script>
+</body>
+</html>
